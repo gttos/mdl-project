@@ -22,7 +22,7 @@ Para este inventario, «legible por la API» significa que el servidor puede int
 | API legible | Fecha completa de nacimiento declarada | Es obligatoria, se conserva como fecha civil completa y permite demostrar qué fecha declaró la persona al darse de alta. La mayoría de edad se calcula desde esta fecha cuando corresponde validarla. |
 | API legible | Género de la persona titular | Es opcional, pertenece al catálogo de género y puede añadirse, cambiarse o quitarse desde el perfil. |
 | API legible | País de la persona titular | Es opcional, pertenece al catálogo de países y puede añadirse, cambiarse o quitarse desde el perfil. |
-| API legible | Adjetivos de la persona titular | Selección opcional e independiente de los Crushes, conforme a [RP-ADJ-001..010](CRUSH.md#adjetivos). |
+| API legible | Adjetivos de la persona titular | Selección opcional, única y sin «Me gusta»/«No me gusta», independiente de los Crushes, conforme a [RP-ADJ-001..013](CRUSH.md#adjetivos). |
 | API legible | Estilo social de la persona titular | Selección opcional e independiente de los Crushes, conforme a [RP-ADJ-010](CRUSH.md#adjetivos). |
 | API legible | Plan o nivel de acceso | Lo asigna el sistema. La persona no puede modificarlo desde el perfil. La beta se rige por RP-BASE-004. |
 | API legible | Verificación del email | La ausencia de fecha identifica una cuenta por email todavía no verificada. Sólo el flujo de verificación puede fijarla. |
@@ -139,7 +139,7 @@ Para este inventario, «legible por la API» significa que el servidor puede int
 - **RP-PER-003.** La beta permite elegir español o inglés. Cambiar de idioma actualiza la aplicación y conserva la elección al cerrarla y volver a abrirla.
 - **RP-PER-004.** Editar los datos del perfil no cambia el email, la contraseña ni los permisos de la cuenta.
 - **RP-PER-007.** El perfil de la cuenta incluye género y país. Ambos se conservan mediante sus IDs de catálogo en la base de datos de la API, fuera del Vault.
-- **RP-PER-008.** La información personal que MDL solicita y conserva para el perfil de la cuenta es la fecha completa de nacimiento y, cuando la persona los informa, género, país, adjetivos de personalidad y estilo social conforme a [RP-ADJ-001..010](CRUSH.md#adjetivos).
+- **RP-PER-008.** La información personal que MDL solicita y conserva para el perfil de la cuenta es la fecha completa de nacimiento y, cuando la persona los informa, género, país, adjetivos de personalidad y estilo social conforme a [RP-ADJ-001..013](CRUSH.md#adjetivos).
 - **RP-PER-009.** Los únicos campos personales editables desde el perfil de la cuenta son `birth_date`, `gender_id`, `country_id`, `adjective_ids` y `social_style_id`. Género, país, adjetivos y estilo social son opcionales; la fecha de nacimiento es obligatoria y sólo se corrige conforme a RP-PER-002. Vaciar la selección de adjetivos utiliza `[]` conforme a RP-ADJ-002; retirar el estilo social utiliza `null` conforme a RP-ADJ-010. El email se muestra y cambia únicamente mediante [Cambio de email](#cambio-email); la contraseña se gestiona únicamente mediante su flujo específico; el idioma es una preferencia de la aplicación.
 - **RP-PER-010.** La lectura del perfil presenta `birthDate`, `genderId`, `countryId`, `adjectiveIds` y `socialStyleId` como sus campos personales. Las dos selecciones están siempre presentes conforme a RP-ADJ-005. Los estados de verificación, acceso o plan se presentan únicamente en las superficies que los necesitan y permanecen administrados por el sistema.
 

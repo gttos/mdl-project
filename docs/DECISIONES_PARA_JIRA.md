@@ -27,14 +27,6 @@ Estas decisiones siguen abiertas. La documentación técnica y el comportamiento
 
 Para la revisión Legal de `DEC-02` deben obtenerse respuestas explícitas sobre: si la estructura y los resultados derivados pueden considerarse anónimos o continúan siendo seudónimos; la base y finalidad aplicables a personas usuarias y terceras personas; qué población puede contribuir antes y después de una baja; el tamaño mínimo de cohorte y las reglas de supresión; los campos permitidos; la separación y los roles de acceso; la frecuencia de actualización; la retención y purga tanto de fuentes como de resultados; el tratamiento de filas agregadas históricas que ya pudieran existir; y las salvaguardas frente a singularización o reidentificación.
 
-<a id="neg-01"></a>
-## Adjetivos negativos
-
-1. Lista cerrada: número de entradas, etiquetas y definiciones ES/EN, bloque, orden e IDs; decidir cuáles antiguas conservar y cuáles descartar.
-2. Presentación: opciones mezcladas dentro de cada bloque o un control para consultar las adicionales. Comparar variantes antes de modificar la UI y conservar selecciones al ocultarlas.
-3. Selección: confirmar si se mantienen tres por bloque y doce en total; decidir si alguna pareja concreta es incompatible o si pueden coexistir apreciaciones diferentes. No introducir exclusividades por analogía.
-4. Estadísticas: confirmar si se integran en las distribuciones actuales o se presentan por separado, y el texto de los títulos. No inventar índices de compatibilidad ni recalcular datos en el cliente.
-
 <a id="baja-email"></a>
 ## Acreditación de baja por email
 

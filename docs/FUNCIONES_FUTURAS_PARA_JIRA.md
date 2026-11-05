@@ -2,12 +2,6 @@
 
 Material separado del catálogo vigente para su traslado al backlog. Las aprobaciones, restricciones y condiciones de activación siguientes conservan su alcance. Este documento no activa funciones ni inicia implementación.
 
-<a id="adjetivos-negativos"></a>
-## Adjetivos negativos
-
-- **RP-ADJ-011.** Está aprobada la ampliación del catálogo compartido con adjetivos negativos para la autodescripción de la cuenta y la descripción de sus Crushes. Su lista final, definiciones ES/EN, pertenencia a bloques, identidades y presentación están pendientes de decisión en [Adjetivos negativos](plans/active/negative-adjectives/README.md). Las filas antiguas de una base de datos no quedan admitidas por esa aprobación: hasta cerrar y aplicar el catálogo ampliado siguen vigentes las 29 entradas de RP-ADJ-001 y las reglas actuales de selección, lectura y estadísticas. La ampliación no autoriza diagnósticos, inferencias automáticas ni agregados entre cuentas.
-- **RP-ADJ-012.** La fuente única del catálogo compartido será la base de datos de API: opciones admitidas, IDs, bloques, orden, etiquetas y definiciones ES/EN. La app lo consultará mediante API. La feature de adjetivos negativos retirará `database/adjectives.json` y los catálogos alternativos que actúen como autoridad, sin fallback al archivo. Una caché del cliente sólo podrá ser una copia derivada del catálogo recibido. El traslado no activa todas las filas existentes: se publicará exclusivamente el catálogo aprobado en Product. Esta decisión está pendiente de implementación; no describe el origen del catálogo en el código vigente.
-
 <a id="google"></a>
 ## Acceso Google en Android
 
@@ -71,12 +65,10 @@ La entrada informativa de demo de RP-DEMO-012 se ofrece después de resolver la 
 
 - La ampliación de accesibilidad y texto aumentado requiere una decisión específica; se conserva el soporte existente.
 - El registro de bajas y sus copias permanecen sujetos a DEC-14 antes de cualquier uso real.
-- El catálogo negativo, sus límites e integración estadística permanecen pendientes de las decisiones NEG-01.
 
 ## Planificación y decisiones relacionadas
 
 - [Decisiones pendientes](DECISIONES_PARA_JIRA.md).
-- [Adjetivos negativos](plans/active/negative-adjectives/README.md).
 - [Google](plans/active/sign-in-with-google/README.md).
 - [Paridad Android](plans/active/android-ios-parity/README.md).
 - [Almacenamiento y restauración](plans/active/backup-restore-safety/README.md).
