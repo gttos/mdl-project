@@ -35,11 +35,24 @@ El acceso Google conserva las garantías compartidas de [Cuenta](rules/ACCOUNT.m
 - **RP-FUT-003.** La baja elimina la estructura y las contribuciones de la cuenta conforme a RP-BAJ-017; no conserva una fuente para agregados. Producto aprueba como función futura las estadísticas agregadas entre cuentas: incluirán, entre otros cortes que se definan, porcentajes de resultados relacionales para combinaciones de signos y patrones agrupados por país sobre países más presentes entre los Crushes, países más presentes entre los match y rasgos estructurales más frecuentes. Esta decisión funcional autoriza conservar dormantes el schema y los modelos reservados para esos resultados; no autoriza retener datos de cuentas eliminadas ni calcularlos, poblarlos o exponer resultados no vacíos. La activación requiere contrato de producto, población elegible, umbrales de agregación y supresión, actualización y retención, además de aprobación Legal. La infraestructura reservada no se elimina sólo por permanecer inactiva durante la beta.
 
 <a id="almacenamiento"></a>
-## Traslado del texto cifrado y reserva S3
+## Reserva S3 para fotografías futuras
 
-- **RP-VLT-039.** Todos los bloques de texto cifrado del Vault se almacenan como contenido binario opaco en la misma base MySQL que su inventario, con asociación inequívoca al blob, revisión y propietario. Se conserva el cifrado en el dispositivo, sin descifrado del diario en API, nuevas claves ni modificación del payload privado. Tamaño, hash, cuota, revisión, idempotencia y autorización se verifican también en el nuevo almacenamiento. Los listados y respuestas funcionales no incluyen los bytes privados cifrados por defecto; su transferencia utiliza el canal autorizado del Vault. La transición desde S3 se valida antes de declarar implementado este destino.
 - **RP-VLT-040.** Se conserva el código de conexión y los adaptadores/métodos de S3 necesarios para una futura función de fotografías remotas, expresamente documentados y desconectados del flujo de textos. Es una reserva técnica autorizada, no una función activa ni un fallback de escritura o lectura del diario. No se mantienen dos destinos activos para los textos ni se elimina la infraestructura S3 por esta decisión. No se habilitan subida, descarga, backup o recuperación remota de fotos: RP-FOT-001..012 siguen vigentes y cualquier función futura requiere diseño, tratamiento y aprobación propios.
-- **RP-VLT-041.** El cliente transfiere los bloques de texto cifrado mediante HTTP autenticado contra la API, con validación de propietario, identidad, tamaño e integridad y las garantías durables vigentes. La implementación sustituye el transporte S3 de texto y coordina API y clientes antes de distribuir el nuevo contrato; no simula campos o firmas de S3 para mantener artificialmente el protocolo anterior. No cambia pantallas, formato criptográfico, recovery o fotos locales por el mero cambio de transporte. Las reservas y reintentos de RP-VLT-031 conservan su identidad y plazo.
+
+El almacenamiento y transporte de textos de la beta se definen en [Vault, RP-VLT-039/041](rules/VAULT.md#almacenamiento-mysql). Android adopta ese contrato en la reconciliación de incrementos antes de distribuir, sin alterar el clonado fijo de paridad. Esta reserva no habilita fotografías remotas.
+
+<a id="recuperacion-cuenta-prebeta"></a>
+## Recuperación puntual de una cuenta pre-beta desde S3
+
+Se conserva una cuenta anterior con contenido cifrado en S3 para recuperarla posteriormente mediante una operación controlada hacia MySQL. La retirada local de compatibilidad no autoriza borrar ni modificar su fuente: objetos, versiones disponibles, inventario, asociaciones y material criptográfico de gestión de la base original se conservan hasta que la recuperación se valide y su retirada se autorice expresamente. Los medios de recuperación privados permanecen bajo custodia de la persona usuaria.
+
+La futura operación obtiene ciphertext y metadata del origen preservado, los incorpora al contrato vigente y verifica identidad, asociaciones, longitud, integridad y recuperación en el dispositivo antes de cualquier retirada de la fuente. Su implementación y ejecución se coordinan cuando se soliciten; no habilita un fallback S3 ni obliga a conservar el transporte anterior en los flujos ordinarios. No se conecta a AWS ni trata datos reales como parte del cierre local de BRS.
+
+| Escenario | Resultado observable | Reglas |
+|---|---|---|
+| GWT-BRS-18 | El traslado autorizado desde S3 verifica bytes, hash, identidad y ida y vuelta antes de retirar referencias; un fallo conserva la fuente y bloquea el corte. | RP-VLT-039/040 |
+
+La custodia del origen y las condiciones de ejecución están en [Operaciones pre-beta](../../api/docs/OPERATIONS.md#brs-corte-real).
 
 <a id="personalidad"></a>
 ## Tests de personalidad
@@ -71,8 +84,8 @@ La entrada informativa de demo de RP-DEMO-012 se ofrece después de resolver la 
 - [Decisiones pendientes](DECISIONES_PARA_JIRA.md).
 - [Google](plans/active/sign-in-with-google/README.md).
 - [Paridad Android](plans/active/android-ios-parity/README.md).
-- [Almacenamiento y restauración](plans/active/backup-restore-safety/README.md).
+- [Almacenamiento cifrado en MySQL](../../api/docs/VAULT.md#almacenamiento-mysql) y [registro de bajas y restauración aislada](../../api/docs/ARCHITECTURE.md#registro-bajas-restauracion).
 
 ## Registro independiente de bajas
 
-El comportamiento y los límites del registro se definen en [RP-BCK-003](rules/DATA_LIFECYCLE.md#restauracion-segura). Su contrato técnico aprobado y pendiente de implementación se mantiene en el [plan API de restauración](../../api/docs/plans/active/backup-restore-safety/README.md#dynamodb-independiente); su uso real depende de [DEC-14](DECISIONES_PARA_JIRA.md#dec-14).
+El comportamiento y los límites del registro se definen en [RP-BCK-003](rules/DATA_LIFECYCLE.md#restauracion-segura). Su contrato técnico implementado está en la [arquitectura API](../../api/docs/ARCHITECTURE.md#registro-bajas-restauracion) y sus verificaciones reales en [Operaciones pre-beta](../../api/docs/OPERATIONS.md#brs-validacion-real); su uso real depende de [DEC-14](DECISIONES_PARA_JIRA.md#dec-14).

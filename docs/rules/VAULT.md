@@ -1,6 +1,6 @@
 # Reglas de producto — Vault
 
-<a id="almacenamiento-mysql"></a><a id="introduccion-copy"></a><a id="ayuda-copy-aprobado"></a><a id="clave-copy"></a><a id="frase-copy"></a><a id="preparacion-copy"></a><a id="recuperacion-copy"></a><a id="recuperacion-progreso-copy"></a><a id="recuperacion-errores-copy"></a><a id="revision-editorial-es"></a>
+<a id="introduccion-copy"></a><a id="ayuda-copy-aprobado"></a><a id="clave-copy"></a><a id="frase-copy"></a><a id="preparacion-copy"></a><a id="recuperacion-copy"></a><a id="recuperacion-progreso-copy"></a><a id="recuperacion-errores-copy"></a><a id="revision-editorial-es"></a>
 
 [Índice de reglas](../PRODUCT.md)
 
@@ -14,6 +14,26 @@ El Vault conserva el contenido privado cifrado y permite recuperarlo en un dispo
 - **RP-VLT-003.** El dispositivo cifra cada payload privado antes de transferirlo y conserva localmente su entry cifrada. El Vault remoto recibe únicamente ciphertext y la metadata mínima necesaria como copia cifrada para sincronización y recuperación. La API sólo interpreta la estructura enumerada en los inventarios de [Cuenta](ACCOUNT.md#inventario-cuenta), [Crush](CRUSH.md#inventario), [Experiencias](EXPERIENCES.md#inventario) y [Relaciones](RELATIONSHIPS.md#inventario); el backend y el almacenamiento remoto no pueden interpretar el contenido privado. Ese contenido sólo se recupera en claro dentro de la memoria de un dispositivo autorizado después de desbloquear o recuperar el mismo Vault.
 - **RP-VLT-026.** Los inventarios de dominio son listas cerradas y sus tratamientos son excluyentes. Cada payload Vault contiene únicamente los campos marcados como «Vault opaco» para ese tipo de entidad; ningún campo clasificado como «API legible», «Administrado por el sistema», «Derivado por la API», «Sólo dispositivo» o equivalente se copia dentro del payload cifrado. El payload Vault de una experiencia contiene exactamente `place`, `description` y `reflection`; satisfacción y las respuestas estructuradas de RP-EXP-029 no se duplican en él. Un período o hito relacional no tiene payload Vault propio: cualquier contenido privado que explique ese acontecimiento pertenece a su experiencia vinculada. Las fotos continúan siendo «Sólo dispositivo»: su cifrado local usa una clave dedicada derivada de la VMK conforme a `RP-FOT-010`, pero no crea una entry, binding, blob, cuota ni copia recuperable en el Vault remoto.
 - **RP-VLT-004.** La clave principal del Vault se genera en el dispositivo y nunca llega en claro al servidor. Soporte nunca solicita esa clave ni los secretos de recuperación.
+
+<a id="almacenamiento-mysql"></a>
+## Almacenamiento y transferencia del texto cifrado
+
+- **RP-VLT-039.** Todos los bloques de texto cifrado del Vault se almacenan como contenido binario opaco en la misma base MySQL que su inventario, con asociación inequívoca al blob, revisión y propietario. Se conserva el cifrado en el dispositivo, sin descifrado del diario en API, nuevas claves ni modificación del payload privado. Tamaño, hash, cuota, revisión, idempotencia y autorización se verifican también en el nuevo almacenamiento. Los listados y respuestas funcionales no incluyen los bytes privados cifrados por defecto; su transferencia utiliza el canal autorizado del Vault. La beta utiliza directamente este almacenamiento; el flujo vigente no incorpora automáticamente contenido pre-beta de S3 ni mantiene compatibilidad con su transporte. La recuperación puntual de una cuenta anterior se define como función futura y no requiere conservar ese transporte en la aplicación.
+- **RP-VLT-041.** El cliente transfiere los bloques de texto cifrado mediante HTTP autenticado contra la API, con validación de propietario, identidad, tamaño e integridad y las garantías durables vigentes. API y clientes utilizan este contrato antes de distribuir; no se emiten capacidades ni firmas S3 para el texto. No cambia pantallas, formato criptográfico, recovery o fotos locales por el mero cambio de transporte. Las reservas y reintentos de RP-VLT-031 conservan su identidad y plazo.
+
+La reserva de conexión y adaptadores S3 para fotografías futuras conserva el alcance de [RP-VLT-040](../FUNCIONES_FUTURAS_PARA_JIRA.md#almacenamiento).
+
+<a id="escenarios-almacenamiento"></a>
+### Escenarios de aceptación del almacenamiento
+
+| Escenario | Resultado observable | Reglas |
+|---|---|---|
+| GWT-BRS-14 | La subida de un bloque valida límite, checksum, binding, propietario, cuota y revisión; repetirla no duplica y una contradicción conserva el estado previo. | RP-VLT-027..031/039/041 |
+| GWT-BRS-15 | Los listados y las solicitudes ajenas no incluyen ni entregan bytes privados; la descarga, los logs y los errores conservan la autorización y el saneamiento. | RP-VLT-002/039/041, RP-SEG-006 |
+| GWT-BRS-16 | Sin conexión, con reintento o tras relanzar, la app conserva IDs y ciphertext; el bloqueo, el cambio de cuenta y la recuperación no publican contenido cruzado o parcial. | RP-VLT-039/041, RP-ID-007 |
+| GWT-BRS-17 | El texto no llama a S3 ni usa fallback; los adaptadores y métodos reservados permanecen y no habilitan fotos remotas. | RP-VLT-040 |
+
+La [recuperación puntual de una cuenta pre-beta desde S3](../FUNCIONES_FUTURAS_PARA_JIRA.md#recuperacion-cuenta-prebeta), incluido GWT-BRS-18, conserva su alcance futuro; no forma parte del arranque del contrato MySQL ni de su cierre local.
 
 <a id="inventario-servidor"></a>
 ## Información disponible para el servidor
