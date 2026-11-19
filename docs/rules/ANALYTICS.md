@@ -62,21 +62,21 @@ Cada familia identifica resultados observables y las dimensiones permitidas para
 | Estadísticas | `statistics_viewed` | `content_state` | visita al seleccionar la pestaña y resolver su primer estado, sin duplicar por recarga, background ni `screen_viewed`; las secciones estáticas y la ayuda de color no emiten eventos |
 | Preferencia | `analytics_preference_changed` | `enabled` | sólo puede emitirse al activar; al desactivar se aplica primero el corte y no se envía el evento |
 
-El enum `screen` puede representar login, registro, Home, lista y perfil de Crush, alta/edición de Crush, alta/edición de experiencia, galería/fotos, Timeline, Estadísticas y Ajustes, pero la allowlist inicial sólo emite `screen_viewed` para Home y lista de Crushes. Timeline y Estadísticas conservan sus eventos especializados y los embudos explican el resto sin duplicar visitas.
+El enum `screen` representa login, registro, Home, lista y perfil de Crush, alta/edición de Crush, alta/edición de experiencia, galería/fotos, Timeline, Estadísticas y Ajustes. Todas las pantallas reales enumeradas emiten `screen_viewed` una vez por visita, excepto Timeline y Estadísticas, que conservan sus eventos especializados sin duplicarlo. La demo permanece separada y utiliza exclusivamente sus eventos propios.
 
 ### Envío vigente a PostHog
 
 | Clasificación | Eventos | Destino inicial | Para qué se usan |
 |---|---|---|---|
-| Activos al abrir la beta | `screen_viewed(home\|crush_list)`, `timeline_viewed`, `statistics_viewed` | PostHog | adopción de las cuatro superficies principales; el botón central se mide por los embudos de creación |
+| Activos al abrir la beta | `screen_viewed` para todas las pantallas reales enumeradas, excepto Timeline y Estadísticas; `timeline_viewed`; `statistics_viewed` | PostHog | adopción de las superficies reales sin duplicar las visitas especializadas ni las de la demo |
 | Activos al abrir la beta | todos los `login_*` y `registration_*` vigentes | PostHog | conversión y abandono de acceso/alta por email o Apple, paso y categoría cerrada |
 | Activos al abrir la beta | todos los `creation_*` y `edit_*` vigentes | PostHog | inicio, paso, envío, guardado local, sync, fallo y cancelación de Crush y Experience |
-| Activos al abrir la beta | `photo_picker_opened`, `photo_save_completed`, `photo_save_failed` | PostHog | descubrimiento del selector y capacidad de completar un guardado |
+| Activos al abrir la beta | `photo_picker_opened`, `photo_selection_completed`, `photo_save_completed`, `photo_save_failed`, `photo_deleted` | PostHog | apertura, selección, resultado del guardado y borrado individual de fotos |
 | Activos al abrir la beta | `timeline_filter_changed`, `timeline_item_opened` | PostHog | si el Timeline se explora y conduce a contenido confirmado |
 | Activo al abrir la beta | `analytics_preference_changed(enabled=true)` | PostHog | verificar reactivaciones; desactivar corta primero y no emite evento |
 | Excluidos | autocaptura de pantallas/toques, replay, heatmaps, perfiles, IDs persistentes, contenido, valores del diario y cantidades exactas | ninguno | prohibidos por `RP-ANA-002` y `RP-ANA-008` |
 
-Los nueve eventos de RP-ANA-028 también están en la allowlist bajo los mismos gates y preferencias, en un bloque separado del uso real. El adaptador es una allowlist: un evento tipado que no figure como activo se descarta antes del proveedor. PostHog no usa `identify`, alias, grupos, perfiles de personas, replay, autocaptura, encuestas ni feature flags. Su identidad técnica es la correlación efímera en memoria de `RP-ANA-010`; no se persiste un `distinct_id` entre sesiones.
+Todos los eventos del catálogo base están activos bajo sus fronteras reales, gates y preferencias. Los nueve eventos de RP-ANA-028 también están en la allowlist bajo las mismas condiciones, en un bloque separado del uso real. Que un evento esté activo no permite inventar una emisión cuando no ocurre su frontera funcional. El adaptador conserva una allowlist cerrada y PostHog no usa `identify`, alias, grupos, perfiles de personas, replay, autocaptura, encuestas ni feature flags. Su identidad técnica es la correlación efímera en memoria de `RP-ANA-010`; no se persiste un `distinct_id` entre sesiones.
 
 ### Cinco tableros iniciales
 
@@ -84,7 +84,7 @@ Los nueve eventos de RP-ANA-028 también están en la allowlist bajo los mismos 
 2. **Acceso y alta:** conversión y abandono por método y paso, separando cancelación de fallo.
 3. **Valor central:** creación y edición por entidad desde inicio hasta guardado local y sync; brecha `saved_locally → synced`.
 4. **Timeline y Estadísticas:** visitas, filtros y aperturas del Timeline, y proporción `populated|empty|failed` de Estadísticas.
-5. **Fotos:** sesiones que abren el selector y proporción de guardado completado o fallido.
+5. **Fotos:** sesiones que abren el selector, completan una selección, guardan con éxito o fallo y eliminan una foto individual.
 
 No habrá dashboard por cada evento, usuarios únicos persistentes ni exploración individual. Antes de tomar decisiones, cada tablero debe mostrar versión, cobertura del rollout y opt-out y superar una línea base de calidad.
 
@@ -196,6 +196,10 @@ Todas las pruebas incluyen opt-out, gate cerrado, receptor fallido, allowlists e
 **Entonces** no se contabiliza otro inicio, paso, envío, guardado ni fallo del embudo; si la operación finalmente se confirma de forma remota, emite una sola vez `*_synced`.
 
 ### GWT-ANA-05 — Visita sin duplicados
+
+**Dado** que una persona abre cualquiera de las pantallas reales enumeradas, salvo Timeline y Estadísticas
+**Cuando** la pantalla queda realmente visible
+**Entonces** emite una vez `screen_viewed` con su valor cerrado; la demo utiliza sus eventos propios.
 
 **Dado** que una pantalla ya está visible
 **Cuando** la aplicación actualiza una vista sin una nueva visita

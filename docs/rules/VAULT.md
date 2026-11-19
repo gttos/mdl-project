@@ -18,10 +18,9 @@ El Vault conserva el contenido privado cifrado y permite recuperarlo en un dispo
 <a id="almacenamiento-mysql"></a>
 ## Almacenamiento y transferencia del texto cifrado
 
-- **RP-VLT-039.** Todos los bloques de texto cifrado del Vault se almacenan como contenido binario opaco en la misma base MySQL que su inventario, con asociación inequívoca al blob, revisión y propietario. Se conserva el cifrado en el dispositivo, sin descifrado del diario en API, nuevas claves ni modificación del payload privado. Tamaño, hash, cuota, revisión, idempotencia y autorización se verifican también en el nuevo almacenamiento. Los listados y respuestas funcionales no incluyen los bytes privados cifrados por defecto; su transferencia utiliza el canal autorizado del Vault. La beta utiliza directamente este almacenamiento; el flujo vigente no incorpora automáticamente contenido pre-beta de S3 ni mantiene compatibilidad con su transporte. La recuperación puntual de una cuenta anterior se define como función futura y no requiere conservar ese transporte en la aplicación.
+- **RP-VLT-039.** Todos los bloques de texto cifrado del Vault se almacenan como contenido binario opaco en la misma base MySQL que su inventario, con asociación inequívoca al blob, revisión y propietario. Se conserva el cifrado en el dispositivo, sin descifrado del diario en API, nuevas claves ni modificación del payload privado. Tamaño, hash, cuota, revisión, idempotencia y autorización se verifican también en el nuevo almacenamiento. Los listados y respuestas funcionales no incluyen los bytes privados cifrados por defecto; su transferencia utiliza el canal autorizado del Vault. La beta utiliza directamente este almacenamiento; el flujo vigente no incorpora automáticamente contenido pre-beta de S3 ni mantiene compatibilidad con su transporte.
+- **RP-VLT-040.** Se conserva el código de conexión y los adaptadores y métodos de S3 necesarios para una eventual función de fotografías remotas, expresamente desconectados del flujo de textos. Es una reserva técnica inactiva, no un fallback de escritura o lectura del diario. No se mantienen dos destinos activos para los textos ni se habilitan subida, descarga, backup o recuperación remota de fotos; RP-FOT-001..012 siguen vigentes y cualquier activación exige contrato y tratamiento propios.
 - **RP-VLT-041.** El cliente transfiere los bloques de texto cifrado mediante HTTP autenticado contra la API, con validación de propietario, identidad, tamaño e integridad y las garantías durables vigentes. API y clientes utilizan este contrato antes de distribuir; no se emiten capacidades ni firmas S3 para el texto. No cambia pantallas, formato criptográfico, recovery o fotos locales por el mero cambio de transporte. Las reservas y reintentos de RP-VLT-031 conservan su identidad y plazo.
-
-La reserva de conexión y adaptadores S3 para fotografías futuras conserva el alcance de [RP-VLT-040](../FUNCIONES_FUTURAS_PARA_JIRA.md#almacenamiento).
 
 <a id="escenarios-almacenamiento"></a>
 ### Escenarios de aceptación del almacenamiento
@@ -32,8 +31,6 @@ La reserva de conexión y adaptadores S3 para fotografías futuras conserva el a
 | GWT-BRS-15 | Los listados y las solicitudes ajenas no incluyen ni entregan bytes privados; la descarga, los logs y los errores conservan la autorización y el saneamiento. | RP-VLT-002/039/041, RP-SEG-006 |
 | GWT-BRS-16 | Sin conexión, con reintento o tras relanzar, la app conserva IDs y ciphertext; el bloqueo, el cambio de cuenta y la recuperación no publican contenido cruzado o parcial. | RP-VLT-039/041, RP-ID-007 |
 | GWT-BRS-17 | El texto no llama a S3 ni usa fallback; los adaptadores y métodos reservados permanecen y no habilitan fotos remotas. | RP-VLT-040 |
-
-La [recuperación puntual de una cuenta pre-beta desde S3](../FUNCIONES_FUTURAS_PARA_JIRA.md#recuperacion-cuenta-prebeta), incluido GWT-BRS-18, conserva su alcance futuro; no forma parte del arranque del contrato MySQL ni de su cierre local.
 
 <a id="inventario-servidor"></a>
 ## Información disponible para el servidor
@@ -57,16 +54,22 @@ La [recuperación puntual de una cuenta pre-beta desde S3](../FUNCIONES_FUTURAS_
 - **RP-VLT-011.** Si el dispositivo no tiene un Vault local, comprueba si existe uno recuperable. Un Vault remoto existente conduce a recuperación y nunca a crear otro que lo sobrescriba.
 - **RP-VLT-012.** La necesidad de recuperar o terminar de crear el Vault se conserva al cerrar o suspender la aplicación y sólo desaparece cuando el proceso termina correctamente.
 - **RP-VLT-013.** La contraseña del Vault y la frase de 24 palabras son dos mecanismos independientes para recuperar la misma información.
-- **RP-VLT-014.** La recuperación descarga y valida todo el inventario antes de reemplazar el Vault local. No borra el contenido remoto ni anuncia éxito con una recuperación parcial.
+- **RP-VLT-014.** La recuperación descarga y valida íntegramente el inventario proporcionado por el servidor antes de reemplazar el Vault local. No borra el contenido remoto ni anuncia éxito si detecta una descarga parcial, contenido corrupto o un conjunto inválido. La validación acredita la autenticidad e integridad de los elementos recuperados; en un dispositivo sin referencia previa independiente no garantiza detectar elementos omitidos por el servidor ni un inventario antiguo coherente. Este límite no permite ignorar errores detectados ni sustituye las comprobaciones de restauración de [RP-BCK-001..007](DATA_LIFECYCLE.md#restauracion-segura).
 - **RP-VLT-015.** Durante la beta sólo puede existir un dispositivo activo por Vault. Recuperarlo en otro dispositivo sustituye al anterior; no existe sincronización continua entre dos copias activas.
 - **RP-VLT-016.** La limitación de un dispositivo no se presenta como revocación remota automática mientras esa capacidad no exista.
 - **RP-VLT-017.** Perder la contraseña del Vault y la frase de recuperación puede volver irrecuperable el contenido privado. Recuperar el acceso a la cuenta no recupera el Vault.
 - **RP-VLT-018.** Cada cuenta tiene un único Vault durante toda su vida. No puede reiniciarse o recrearse de manera independiente.
 - **RP-VLT-032.** La recuperación del Vault utiliza exclusivamente la clave de recuperación o la frase de 24 palabras.
+- **RP-VLT-043.** Al configurar la clave de recuperación del diario, MDL recomienda elegir una distinta de la contraseña de acceso. La igualdad no es una condición de validación ni bloquea continuar, con independencia del método de acceso. La aplicación no solicita ni conserva la contraseña de acceso para compararlas. Los requisitos propios de la clave de recuperación y su confirmación se mantienen.
 - **RP-VLT-033.** La frase de recuperación contiene exactamente 24 palabras inglesas generadas aleatoriamente en el dispositivo. Permite recuperar la misma clave principal del diario mediante el perfil criptográfico interoperable definido en la documentación técnica de API y clientes.
 - **RP-VLT-034.** Los intentos fallidos y las esperas de recuperación pertenecen al Vault de una cuenta y al mecanismo utilizado. Cambiar de cuenta conserva separados ambos presupuestos; un éxito reinicia únicamente el mecanismo del mismo Vault. No existe un presupuesto de recuperación global del dispositivo compartido entre cuentas.
 - **RP-VLT-035.** Después de autenticar una cuenta cuyo Vault aún no terminó de configurarse, la aplicación muestra obligatoriamente ese flujo y no permite usar las superficies funcionales hasta completarlo. Si se abandona antes de confirmar que la frase de recuperación fue guardada, el siguiente acceso reinicia la configuración desde el primer paso. Si la frase ya fue confirmada y sólo queda pendiente la migración final, el siguiente acceso recupera la VMK conforme a la protección local y retoma desde el paso de migración, sin repetir la contraseña ni volver a mostrar la frase.
 - **RP-VLT-036.** Consultar ejemplos ficticios conserva separado el Vault real: mantiene su configuración, recuperación, dispositivo activo y estado de bloqueo, sin acceder a secretos ni contenido privado.
+
+<a id="backup-local"></a>
+## Copias de seguridad del dispositivo
+
+- **RP-VLT-042.** En iOS, la base local del Vault, sus archivos auxiliares y su almacenamiento de preparación quedan excluidos de las copias de seguridad del sistema. Tras restaurar el dispositivo, la recuperación del Vault utiliza la copia remota disponible y sus medios de recuperación vigentes. Los cambios y operaciones locales aún no sincronizados no se recuperan desde esas copias del sistema. Cerrar y volver a abrir la aplicación conserva los pendientes conforme a [RP-DUR-001/004](SYNC.md#guardado); la exclusión no autoriza eliminarlos durante el uso ordinario. Las fotografías conservan su régimen independiente de [RP-FOT-001/003/006](CRUSH.md#fotos).
 
 <a id="informacion"></a>
 ## Información de protección y recuperación

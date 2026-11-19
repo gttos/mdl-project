@@ -1,8 +1,8 @@
 # Anexo. Procedimiento de respuesta a incidentes de privacidad
 
-> **Estado:** base operativa para completar con nombres, contactos, proveedores y criterio jurídico.  
-> **Fecha de corte:** 21 de septiembre de 2026.
-> **Alcance:** cuenta y verificación, identidad Apple, datos funcionales, Vault, dispositivos, fotografías locales, proveedores, logs, datos conservados tras la baja y backups.
+> **Estado:** manual operativo en preparación para su publicación como versión 1.0; el criterio jurídico pertenece a `LEG-INC-001`.
+> **Fecha de corte:** 15 de noviembre de 2026.
+> **Alcance:** cuenta y verificación, identidad Apple, datos funcionales, Vault, dispositivos, fotografías locales, proveedores, logs, posibles copias pendientes de borrado tras la baja y backups.
 > **Modelo de lanzamiento:** el contenido privado del diario existe sólo en Vault E2EE. El email de cuenta se conserva cifrado de forma recuperable por el backend para operaciones autorizadas y se acompaña de un índice exacto no reversible; no forma parte del Vault. El perfil de cuenta no contiene nombre ni teléfono.
 
 ## 1. Objetivos
@@ -16,7 +16,7 @@
 
 ## 2. Qué se considera una señal de incidente
 
-- acceso no autorizado a cuenta, API, base de datos, bucket o consola;
+- acceso no autorizado a cuenta, API, base de datos, almacenamiento o consola;
 - vulnerabilidad que permita leer o modificar datos de otra cuenta;
 - aparición de nombre o contacto del Crush, lugar o descripción de experiencia en logs, requests o reportes;
 - exposición de situaciones, match, motivos de cierre, períodos, hitos, fechas, satisfacción, ratings, asociaciones o secuencias relacionales de otra cuenta;
@@ -40,7 +40,7 @@
 | D. Claves/recuperación | VMK, secreto, clave privada o credencial administrativa | ¿Puede revocarse o rotarse sin pérdida de acceso? |
 | E. Metadata | IDs, tamaños, secuencias, devices, IP o patrones | ¿Permite identificar, correlacionar o inferir actividad? |
 | F. Integridad/disponibilidad | Blob corrupto, borrado o recovery incompleto | ¿Existe copia válida y quién perdió acceso? |
-| G. Fotografía local | Acceso desde dispositivo o backup no esperado | ¿MDL controla alguna copia o solo el dispositivo? |
+| G. Fotografía local | Acceso al contenedor cifrado o a una representación temporal desde dispositivo o backup no esperado | ¿La exposición alcanzó ciphertext local o una imagen descifrada en memoria? MDL no conserva copia remota. |
 | H. Proveedor/identidad federada | Brecha, subencargado, región o evento Apple no previsto | ¿Qué contrato, datos, credenciales, fechas y acciones aplican? |
 
 Una exposición de ciphertext no debe cerrarse automáticamente como inocua. Deben evaluarse algoritmo, claves, calidad del secreto, metadata, capacidad de fuerza bruta, duración de confidencialidad esperada y posibilidad de combinar el evento con otros accesos.
@@ -49,12 +49,12 @@ Una exposición de ciphertext no debe cerrarse automáticamente como inocua. Deb
 
 | Rol | Responsabilidad | Titular/contacto |
 |---|---|---|
-| Incident lead | Coordinar, abrir cronología y aprobar acciones técnicas | Pendiente |
-| Seguridad/ingeniería | Contener, investigar, preservar y recuperar | Pendiente |
-| Privacidad/legal | Calificar la brecha, plazos, autoridad y comunicaciones | Pendiente |
-| Operaciones/proveedores | Ejecutar acciones de infraestructura y obtener evidencias | Pendiente |
-| Producto/soporte | Identificar impacto de usuario y preparar canales | Pendiente |
-| Dirección | Decidir recursos, riesgo empresarial y comunicación externa | Pendiente |
+| Incident lead | Coordinar, abrir cronología y aprobar acciones técnicas | Santiago |
+| Seguridad/ingeniería | Contener, investigar, preservar y recuperar | Santiago |
+| Privacidad/legal | Calificar la brecha, plazos, autoridad y comunicaciones | Ángela / asesoría legal |
+| Operaciones/proveedores | Ejecutar acciones de infraestructura y obtener evidencias | Santiago |
+| Producto/soporte | Identificar impacto de usuario y preparar canales | Santiago |
+| Dirección | Decidir recursos, riesgo empresarial y comunicación externa | Santiago |
 
 Debe existir una guardia o mecanismo de escalado fuera de horario y un sustituto para cada rol crítico.
 
@@ -91,7 +91,7 @@ Debe existir una guardia o mecanismo de escalado fuera de horario y un sustituto
 
 ### 5.4 Antes de 72 horas desde el conocimiento
 
-La asesoría debe determinar si se cumplen los requisitos de notificación del artículo 33 RGPD, cuál es la autoridad competente y qué información está disponible. Si procede notificar sin disponer de todos los hechos, debe definir la comunicación inicial y las ampliaciones posteriores.
+La evaluación y las comunicaciones aplican `LEG-INC-001`. Si procede notificar sin disponer de todos los hechos, se prepara una comunicación inicial y sus ampliaciones posteriores.
 
 La hora de conocimiento, el razonamiento, la decisión jurídica y cualquier causa de demora deben documentarse. El plazo no debe calcularse desde el cierre de la investigación.
 
@@ -192,7 +192,7 @@ No debe describirse el contenido como anónimo por estar cifrado ni afirmar que 
 - determinar Vaults afectados y posibilidad de acceso histórico;
 - bloquear nuevas sesiones o dispositivos no autorizados;
 - diseñar rotación/re-cifrado que no destruya datos;
-- informar sobre consecuencias y acciones del usuario según criterio jurídico;
+- informar sobre consecuencias y acciones del usuario conforme a `LEG-INC-001`;
 - verificar backups y copias descargadas.
 
 ### Corrupción o borrado indebido
@@ -233,23 +233,14 @@ El procedimiento no debe pedir al usuario que envíe su frase o contraseña de r
 - inventario y procedimiento probado de rotación del keyring que protege el email;
 - contrato y canal urgente por proveedor;
 - simulación anual que incluya datos funcionales, ciphertext y secreto;
-- simulación de exposición de estructura relacional y reidentificación de datos conservados tras la baja;
+- simulación de exposición de estructura relacional y reidentificación de copias indebidamente conservadas tras la baja;
 - simulación de compromiso de OTP o identidad Apple, incluida revocación y cierre de sesiones;
 - borrador de notificación a autoridad y de comunicación a afectados;
 - verificación del plazo de detección y escalado;
 - seguimiento de acciones correctivas hasta evidencia de cierre.
 
-## 12. Preguntas para la asesoría
+## 12. Estado jurídico del procedimiento
 
-1. ¿Qué evento constituye “conocimiento” a efectos del cómputo de plazos?
-2. ¿Quién realiza y aprueba la evaluación de riesgo para derechos y libertades?
-3. ¿Qué autoridad o autoridades serían competentes según los países de lanzamiento?
-4. ¿Cómo debe valorarse una exposición de ciphertext y metadata sin claves conocidas?
-5. ¿Qué umbral exige comunicar directamente a las personas?
-6. ¿Qué información puede comunicarse por fases y cómo se documenta una demora?
-7. ¿Qué plazo de conservación corresponde al expediente de incidente y su evidencia?
-8. ¿Qué compromisos contractuales deben exigirse a cada proveedor?
-9. ¿Cómo se califica una reidentificación de datos que se habían presentado como anónimos?
-10. ¿Cómo deben considerarse y comunicarse los riesgos para terceras personas descritas que no tienen cuenta?
+La autoridad competente, el momento de conocimiento, la evaluación, los umbrales de comunicación, la conservación del expediente y los compromisos de proveedores se mantienen exclusivamente en `LEG-INC-001` y `LEG-PRV-001` del [registro jurídico canónico](../README.md#registro-jurídico-canónico).
 
 Referencia: [RGPD, texto oficial en EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=es).

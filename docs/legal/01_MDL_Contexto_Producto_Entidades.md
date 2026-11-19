@@ -4,7 +4,7 @@
 
 ## 1. Qué es MDL
 
-MDL es una aplicación nativa de diario privado para personas de 18 años o más. La beta contempla iOS y Android y permite registrar Crushes, experiencias, evolución relacional, valoraciones subjetivas, fotografías locales y estadísticas personales.
+MDL es una aplicación nativa de diario privado para personas de 18 años o más. La beta activa utiliza iOS y API; Android permanece fuera de esta distribución. Permite registrar Crushes, experiencias, evolución relacional, valoraciones subjetivas, fotografías locales y estadísticas personales.
 
 No es una red social. La tercera persona descrita no crea necesariamente una cuenta, no recibe un perfil público, no participa en el registro y puede desconocer su existencia. Todo el contenido lo introduce y consulta la persona titular de la cuenta.
 
@@ -39,8 +39,8 @@ La beta contempla un único dispositivo activo por Vault. En un dispositivo sin 
 
 Cada escritura separa:
 
-- **estructura funcional:** IDs, fechas, situaciones, motivos catalogados, satisfacción, valoraciones, asociaciones, categorías y estados necesarios para aplicar reglas, Timeline y estadísticas;
-- **contenido privado:** nombre, género, profesión, WhatsApp, redes y cumpleaños del Crush, además de `place` y `description` de cada experiencia, cifrado por el cliente antes de transferirse.
+- **estructura funcional:** IDs, fechas, situaciones, motivos catalogados, satisfacción, las siete dimensiones de respuestas de experiencias, valoraciones, asociaciones, categorías y estados necesarios para aplicar reglas, Timeline y estadísticas;
+- **contenido privado:** nombre, género, profesión, WhatsApp, redes y cumpleaños del Crush, además de lugar, descripción y reflexión opcional de cada experiencia, cifrado por el cliente antes de transferirse.
 
 Cada Crush y experiencia con contenido privado tiene una entrada Vault. Los períodos y los hitos relacionales no tienen payload Vault propio: cualquier explicación privada de un hito pertenece a su experiencia obligatoria. Una edición crea una revisión cifrada nueva y sólo retira la anterior después de verificar la sustituta; esa coexistencia técnica no es un historial disponible para la persona.
 
@@ -83,13 +83,13 @@ El dashboard de beta es personal y no combina cuentas. `winRate` usa Crushes his
 
 ### 3.5 Fotos
 
-Las fotos del Crush se sanean y permanecen exclusivamente en el almacenamiento local del dispositivo durante la beta. Deben excluirse de backups no deseados y eliminarse al borrar la foto, el Crush o la cuenta.
+Las fotos del Crush se sanean y se conservan exclusivamente como contenedores cifrados en el almacenamiento local del dispositivo durante la beta. La clave de fotografía se deriva localmente de la VMK y no se transmite; la imagen sólo se descifra temporalmente en memoria mientras el Vault está desbloqueado. Deben excluirse de backups, retirarse de memoria al bloquear y eliminarse al borrar la foto, el Crush o la cuenta. No forman parte del inventario remoto y no se recuperan al recuperar el Vault en otro dispositivo.
 
 ### 3.6 Borrado, baja y recovery
 
-Los borrados funcionales coordinan estructura, bindings y blobs afectados. El cliente conserva una intención durable hasta confirmar el resultado. El ciphertext retirado se purga físicamente después de siete días; backups y proveedores siguen ciclos propios.
+Los borrados funcionales coordinan estructura, bindings y blobs afectados. El cliente conserva una intención durable hasta confirmar el resultado. La purga de un elemento eliminado individualmente conserva su ventana de siete días; la baja de cuenta tiene el alcance y plazo integral de [RP-BAJ-017](../rules/DATA_LIFECYCLE.md#baja), que incluye copias recuperables identificables. La configuración efectiva y el cumplimiento de ese objetivo están pendientes de verificar.
 
-Eliminar un Crush abarca su historia, bindings, blobs, estado local y fotos. La baja de cuenta revoca sesiones y acceso, retira identidad directa, elimina el Vault y artefactos locales y aplica a la estructura restante el tratamiento que apruebe Legal.
+Eliminar un Crush abarca su historia, bindings, blobs, estado local y fotos. El objetivo de baja de cuenta retira el acceso de inmediato y elimina todo el diario, aceptaciones y demás referencias identificables conforme al mismo contrato integral. El cliente limpia sus artefactos después de confirmar el resultado remoto; el cierre de acceso no demuestra por sí solo destrucción de todas las copias.
 
 Recovery reconstruye y valida el inventario completo en el dispositivo antes de publicarlo. No ejecuta borrados remotos.
 
@@ -100,7 +100,7 @@ Recovery reconstruye y valida el inventario completo en el dispositivo antes de 
 | `User` | ID, email cifrado recuperable, índice exacto no reversible, password hash cuando existe, nacimiento, género/país opcionales, plan, estados y aceptaciones | Fuera del Vault; acceso limitado a finalidades de cuenta |
 | `FederatedIdentity` | identificador Apple protegido, digest, email/Private Relay, estado y material técnico de revocación | Fuera del Vault; valores sensibles cifrados por API |
 | `Crush` | ID, edad/ancla, país, Ducky, rasgos, ratings, `met_at`, match, archivo y ciclo de vida | Vault: nombre, género, profesión, WhatsApp, redes y cumpleaños |
-| `Experience` | ID, propietarios, fecha, satisfacción, período, correlación y hito derivado | Vault: lugar y descripción |
+| `Experience` | ID, propietarios, fecha, satisfacción, siete dimensiones de respuestas, período, correlación y hito derivado | Vault: lugar, descripción y reflexión opcional |
 | `RelationshipPeriod` | ID, propietarios, inicio/fin, situación vigente, correlación y ciclo de vida | Sin payload Vault |
 | `RelationshipMilestone` | ID, período, experiencia obligatoria, secuencia, fecha, situaciones, motivo, correlación y capacidades | Sin payload Vault; explicación en la experiencia |
 
@@ -110,18 +110,11 @@ Recovery reconstruye y valida el inventario completo en el dispositivo antes de 
 | SQLite local | ciphertext, metadata e intenciones durables | No sin VMK |
 | Almacén seguro | VMK y material local protegido | Bajo controles del dispositivo |
 | API/RDS | cuenta, estructura, bindings, encapsulaciones, metadata y eventos | No |
-| S3 Vault | objetos ciphertext | No sin VMK |
-| Sandbox de fotos | imágenes locales saneadas | Sólo el dispositivo |
+| API/MySQL | bloques de texto ciphertext y su metadata | No sin VMK |
+| Sandbox de fotos | contenedores cifrados locales; imagen descifrada sólo temporalmente en memoria | Sólo el dispositivo autorizado con el Vault desbloqueado |
 | Apple | identidad federada de cuentas que usan Apple en iOS | Nunca contenido Vault |
 | Email/observabilidad | mensajes transaccionales y contexto técnico permitido | Nunca contenido Vault por diseño |
 
-## 5. Preguntas para asesoría
+## 5. Estado jurídico
 
-1. ¿Qué finalidades y bases corresponden a la persona usuaria y a las terceras personas descritas?
-2. ¿Qué deber de información existe respecto de esas terceras personas y qué excepciones pueden aplicar?
-3. ¿Situaciones, match, cierres, hitos, experiencias, satisfacción, ratings o combinaciones de rasgos constituyen categorías especiales o inferencias equivalentes?
-4. ¿Qué estructura legible por API es necesaria y proporcional y qué campos deben reducirse, retirarse o protegerse de otra forma?
-5. ¿Es necesaria una EIPD antes del lanzamiento?
-6. ¿Cómo se califica la estructura seudonimizada conservada tras la baja y qué finalidad, base, plazo, acceso y salvaguardas exige?
-7. ¿Qué lenguaje puede usarse sobre E2EE, recovery, borrado, fotos locales y dispositivo único?
-8. ¿Cómo se atienden derechos de una tercera persona sin revelar el diario de la persona usuaria?
+Las decisiones sobre bases, terceras personas, inferencias, minimización, EIPD, borrado y transparencia se mantienen exclusivamente en el [registro jurídico canónico](README.md#registro-jurídico-canónico). Este documento describe el producto y no declara su aprobación.

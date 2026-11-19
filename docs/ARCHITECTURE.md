@@ -10,4 +10,4 @@
 - [Operación API](../../api/docs/OPERATIONS.md).
 
 <a id="11-integración-del-servicio-llm"></a>
-- [Condiciones pendientes de integración LLM](DECISIONES_PARA_JIRA.md#integracion-llm).
+- [Prototipo LLM aislado](../../llm/README.md).

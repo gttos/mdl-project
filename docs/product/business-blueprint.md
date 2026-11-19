@@ -15,7 +15,7 @@ La propuesta de valor combina:
 
 - un registro cronológico estructurado de crushes, experiencias y relaciones;
 - contenido íntimo cifrado de extremo a extremo mediante el Private Journal Vault;
-- fotos privadas conservadas únicamente en el dispositivo durante la beta;
+- fotos privadas saneadas y conservadas únicamente como contenedores cifrados en el dispositivo durante la beta;
 - estadísticas personales calculadas sobre los datos estructurales de la propia cuenta;
 - recuperación del Vault mediante contraseña de recuperación o frase de 24 palabras.
 
@@ -23,7 +23,7 @@ La separación de datos es deliberada:
 
 1. las aplicaciones cifran el contenido privado antes de transferirlo; API y almacenamiento remoto reciben ciphertext y metadata, no la clave maestra ni el texto en claro;
 2. API conserva los datos estructurales que necesita para autenticación, reglas cronológicas, Timeline y estadísticas;
-3. las fotos permanecen exclusivamente en el almacenamiento del dispositivo durante la beta;
+3. las fotos permanecen exclusivamente cifradas en el almacenamiento del dispositivo durante la beta y no tienen copia ni recuperación remota de MDL;
 4. los datos estructurales, aunque no sean texto libre, pueden identificar o permitir inferencias íntimas y siguen sujetos a minimización, seguridad, retención y derechos.
 
 ### 1.1 Objetivo del documento
@@ -52,7 +52,7 @@ No es un manual de pantallas, una especificación de API ni un texto legal. Los 
 - alta, consulta, edición, archivo y eliminación de crushes;
 - experiencias y relaciones mediante situaciones, períodos, hitos y cierres con Timeline cronológico;
 - Vault E2EE, sincronización durable y recuperación en un dispositivo sustituto;
-- fotos locales saneadas, sin backup remoto de MDL;
+- fotos locales saneadas y cifradas, sin backup remoto ni recuperación remota de MDL;
 - mapa aproximado por país y dashboard de estadísticas personales;
 - textos visibles en español de España (`es-ES`), con claves internas en inglés.
 
@@ -120,7 +120,7 @@ Sign in with Apple forma parte del acceso de la beta iOS. Sign in with Google se
 | Ciphertext y metadata Vault | No | No directamente | Sincroniza | Almacena/autoriza sin descifrar | Excepcional sobre metadata, nunca VMK/plaintext |
 | Diario de otra cuenta | No | No | No | Sólo procesa bajo autorización del propietario correspondiente | No como función de soporte ordinaria |
 | Estadísticas personales | No | Sí | Presenta | Calcula desde estructura autorizada | No como función ordinaria |
-| Baja de cuenta | No | Inicia y confirma | Limpia estado local | Revoca acceso y aplica el ciclo post-baja | Sólo asistencia excepcional; no suplanta confirmación sin procedimiento aprobado |
+| Baja de cuenta | No | Inicia y confirma | Limpia estado local | Revoca acceso y ejecuta el borrado integral | Sólo asistencia excepcional; no suplanta confirmación sin procedimiento aprobado |
 
 La matriz expresa capacidades funcionales, no una base jurídica ni autorización laboral. Los accesos de infraestructura se definen y auditan fuera de la aplicación.
 
@@ -141,7 +141,7 @@ La matriz expresa capacidades funcionales, no una base jurídica ni autorizació
 | CU-09 | Consultar y operar el Timeline | Persona usuaria | Cronología reconstruida desde entidades y pendientes | Incluido |
 | CU-10 | Consultar estadísticas personales | Persona usuaria | Métricas propias con estados vacíos y límites éticos | Incluido |
 | CU-11 | Eliminar una entidad del diario | Persona usuaria | Estructura, blobs y artefactos correspondientes retirados | Incluido |
-| CU-12 | Dar de baja la cuenta | Persona usuaria | Acceso revocado y ciclo de retirada y tratamiento post-baja iniciado | Incluido |
+| CU-12 | Dar de baja la cuenta | Persona usuaria | Acceso revocado e intención durable de borrado integral iniciada | Incluido |
 
 La verificación de email y Sign in with Apple en iOS forman parte de CU-01/CU-04 de la beta activa. Sign in with Google se incorpora al mismo `User`, sesión, namespace y Vault sólo cuando se habilite la distribución Android posterior.
 
@@ -305,16 +305,14 @@ Sólo puede existir una experiencia por Crush y día; otros Crushes pueden regis
 
 **Flujo principal.** La persona recibe información sobre consecuencias, confirma, y el sistema revoca sesiones y la autorización Apple vinculada, retira Vault y recovery, elimina artefactos locales y procesa la estructura conforme a la política aprobada.
 
-**Resultado.** No queda una sesión funcional ni un Vault recuperable por el flujo ordinario. Cualquier conservación posterior debe responder a finalidad, plazo y salvaguardas aprobados.
+**Resultado.** No queda una sesión funcional ni un Vault recuperable por el flujo ordinario. La cuenta, el diario y todas sus copias recuperables identificables se eliminan íntegramente conforme a RP-BAJ-017..019.
 
 ### 4.14 Resumen de archivo, borrado y baja
 
 - Archivar oculta un crush de la lista activa sin eliminarlo.
 - Eliminar una Experience, hito o período elegible aplica el alcance compuesto definido para esa acción y retira las revisiones Vault afectadas.
 - Eliminar un crush coordina estructura, relaciones, experiencias, bindings, blobs, entradas locales y fotos del dispositivo.
-- Dar de baja la cuenta revoca sesiones, retira el Vault y sus mecanismos de recuperación, borra artefactos locales y aplica a la estructura el tratamiento post-baja aprobado.
-
-La estructura que Product propone conservar después de la baja se trata como seudonimizada y permanece fuera de uso hasta que Legal apruebe finalidad, base, campos, plazo, acceso y salvaguardas; ver §8.3 y el expediente Legal.
+- Dar de baja la cuenta revoca sesiones, retira el Vault y sus mecanismos de recuperación, borra artefactos locales y elimina íntegramente la estructura y las copias recuperables identificables dentro del plazo de RP-BAJ-017.
 
 ### 4.15 Superficies funcionales
 
@@ -539,7 +537,7 @@ La beta utiliza exactamente `relationship_periods`, `relationship_milestones` y 
 | Memoria de la aplicación desbloqueada | Plaintext necesario para mostrar/editar, VMK durante uso y proyecciones | La app en la sesión autorizada |
 | Almacén seguro de la plataforma | VMK y material local protegido | El dispositivo bajo sus controles de acceso |
 | SQLite del Vault | Ciphertext, metadata, revisiones e intenciones durables | No hay índice privado persistente en plaintext |
-| Sandbox de fotos | Imágenes saneadas por Crush | Sólo el dispositivo |
+| Sandbox de fotos | Contenedores locales cifrados de imágenes saneadas por Crush | Sólo el dispositivo; plaintext únicamente en memoria mientras el Vault está desbloqueado |
 | API/RDS | Cuenta, estructura, catálogos, aceptaciones, eventos, bindings, encapsulaciones y metadata | Backend y personal autorizado según controles |
 | S3 Vault | Objetos ciphertext | El proveedor aloja objetos cifrados; no recibe VMK desde MDL |
 | Email | Dirección cifrada recuperable y mensaje transaccional | API y proveedor de entrega según la operación autorizada |
@@ -556,7 +554,7 @@ flowchart LR
     I -->|ciphertext ya cifrado| S[(S3 Vault)]
     A -->|URL firmada + metadata| S
     I -->|VMK y plaintext temporal| K[Almacén seguro / memoria]
-    I -->|fotos saneadas| P[Sandbox local]
+    I -->|fotos saneadas y cifradas| P[Sandbox local cifrado]
     I -->|autorización nativa desde iOS| AP[Apple]
     A -->|validación y revocación| AP
     A --> E[Proveedor de email]
@@ -587,16 +585,16 @@ La API no descifra Vault. Sí puede relacionar metadata y estructura con una cue
 El objetivo funcional de la baja es:
 
 1. revocar sesiones, accesos y la autorización Apple vinculada;
-2. marcar los blobs del Vault para su purga física tras la ventana técnica de siete días;
-3. eliminar inmediatamente encapsulaciones, dispositivos y recovery, y conservar cada binding sólo hasta purgar su último blob;
+2. retirar de inmediato el Vault del acceso ordinario y destruir sus blobs, revisiones, subidas y copias recuperables dentro del plazo integral de RP-BAJ-017, sin aplicar la ventana individual de siete días;
+3. eliminar encapsulaciones, dispositivos y recovery, y conservar cada referencia técnica sólo mientras sea imprescindible para completar y verificar el borrado;
 4. retirar contenido y fotos locales después de la confirmación remota;
-5. retirar identificadores directos de la cuenta y aplicar a la estructura el tratamiento aprobado;
+5. eliminar la cuenta y toda la estructura del diario, sin conservar una fuente seudonimizada;
 6. retirar eventos funcionales que permitan reconstruir el diario;
-7. conservar sólo lo que esté jurídicamente aprobado para obligaciones o estadísticas.
+7. eliminar aceptaciones, recibos y demás referencias vinculables; cualquier excepción exige una obligación expresa y no se presume.
 
 No existe un reset independiente del Vault. Recovery recupera el acceso mientras la cuenta existe; la baja retira de inmediato los mecanismos que permitirían reconstruir la VMK.
 
-Producto propone conservar fuera del uso ordinario una estructura seudonimizada para posibles estadísticas agregadas. Ese uso permanece deshabilitado hasta que Legal apruebe finalidad, base, campos, plazo, acceso, separación y salvaguardas. Las filas que aún puedan enlazarse por UUID, secuencias o combinaciones raras continúan tratándose como potencialmente personales.
+La baja no conserva contribuciones para estadísticas agregadas. Una eventual función agregada entre cuentas requiere un contrato y revisión separados y no autoriza retener datos de cuentas eliminadas.
 
 ### 8.4 Retenciones técnicas de la beta
 
@@ -606,13 +604,13 @@ Producto propone conservar fuera del uso ordinario una estructura seudonimizada 
 | Cuenta provisional por email | 7 días desde el alta | Si no verifica, se elimina y el email queda libre; un reenvío no amplía el plazo |
 | OTP de verificación | 15 minutos por código | Máximo 5 intentos; después aplica un bloqueo de 15 minutos y pruning programado |
 | Continuación de Sign in with Apple | 10 minutos y un solo uso | Vinculada al dispositivo y al intento que la originó |
-| Revocación Apple fallida | Hasta 30 días después del fallo final | Operación idempotente y trazada sin conservar tokens en logs |
-| Inactividad | 18 meses desde `last_login` o, si falta, `email_verified_at`; después 20 días de gracia | La gracia empieza con aviso aceptado para entrega o tras el último intento ante rechazo definitivo; requiere aprobación Legal |
-| ActivityEvent, AuditEvent, AuthEvent y SecurityAlert | Plazo pendiente de aprobación | DEC-09 fija necesidad, acceso y retención antes del lanzamiento |
-| Aceptaciones, feedback y recibos | Plazo pendiente de aprobación | Conservación limitada a la finalidad probatoria u operativa aprobada |
+| Revocación Apple por baja | Hasta éxito o el límite de borrado de RP-BAJ-017, lo que ocurra primero | Reintentos finitos e idempotentes, sin conservar material identificable más allá del borrado integral |
+| Inactividad | 18 meses desde `last_login` o, si falta, `email_verified_at`; después 20 días de gracia | La gracia empieza con aviso aceptado para entrega o tras el último intento ante rechazo definitivo; aplica `LEG-INA-001` |
+| ActivityEvent, AuditEvent, AuthEvent y SecurityAlert | 7 días con excepción de las cinco actividades recientes; 30 días; 90 días; 30 días, respectivamente | Purga diaria y retirada anterior al borrar o cerrar cuando corresponda |
+| Aceptaciones, feedback y recibos | Aceptaciones durante la vida de la cuenta; feedback general hasta 30 días tras la beta; recibo y hash de baja sólo durante la gestión del borrado | Todo dato que permita identificar o vincular una cuenta dada de baja se elimina dentro de RP-BAJ-017; no existe un plazo post-baja automático de cinco años ni de 30 días |
 | VaultBlob soft-deleted | 7 días antes de purga | Incluye el control de objetos, versiones y backups aplicable |
 | Subida Vault incompleta | 24 horas desde la capacidad | Al vencer libera cuota; limpieza automática horaria de objeto y metadata |
-| Logs, proveedores y backups | Plazo pendiente según configuración real y decisión Legal | El plazo publicado debe coincidir con la evidencia de cada proveedor |
+| Logs, proveedores y backups | API persistida 7 días; local rotatorio 14; CloudWatch/Sentry/backups 30; PostHog 90 | La configuración efectiva debe coincidir con el máximo de Product y cualquier reducción exigida por Legal |
 
 Para inactividad, si falta `last_login` en una cuenta verificada se utiliza `email_verified_at`; si faltan ambas fechas, la cuenta queda fuera del cierre automático y genera una anomalía técnica. No se registran aperturas ni clics del aviso. Los fallos temporales se reintentan de forma finita; un fallo general del proveedor o la configuración no inicia la gracia, mientras que un rechazo definitivo de esa dirección la inicia desde el último intento después de agotar los reintentos.
 
@@ -646,7 +644,7 @@ Reglas principales:
 
 | Componente | Responsabilidad |
 |---|---|
-| App iOS de beta | UI, validación local, cifrado/descifrado, custodia de VMK, Vault local, fotos y proyección de cambios pendientes |
+| App iOS de beta | UI, validación local, cifrado/descifrado, custodia de VMK, Vault local, fotos locales cifradas y proyección de cambios pendientes |
 | Futura app Android | Asumirá las mismas responsabilidades sólo después de superar sus gates propios; no forma parte de la beta activa |
 | API / Laravel-PHP | Autenticación, autorización, estructura, invariantes, URLs firmadas, metadata Vault, Timeline y estadísticas |
 | MySQL / RDS | Cuenta, estructura funcional, aceptaciones, eventos y metadata/encapsulaciones del Vault |
@@ -693,7 +691,7 @@ Si el Vault permanece bloqueado o una revisión no puede validarse, la app no su
 | AWS RDS/EC2 | Infraestructura de beta | Cuenta, estructura, eventos y metadata Vault | entidad contratante, región, cifrado de storage, backups, accesos, DPA y subencargados |
 | AWS S3 | Vault remoto | Ciphertext, ruta, tamaño, hash y timestamps | región, lifecycle, versionado, backups y evidencia de purga |
 | AWS SES u otro mailer | Email transaccional | email y contenido del mensaje | proveedor efectivo, región, retención, rebotes y subencargados |
-| Sentry | Observabilidad | user ID técnico, trace ID, rutas, errores y stack traces saneados | DSN/proyecto real, región, retención, scrubbing y accesos |
+| Sentry | Observabilidad | trace ID, plantilla y nombre de ruta, clase/código técnico del error, origen relativo y stack trace saneado | No recibe `user_id`, IP, contenido, requests ni logs; el `user_id` sólo puede correlacionarse internamente en CloudWatch mediante el mismo trace ID |
 | Apple | Identidad y plataforma | identificador federado protegido, email/Private Relay, material técnico cifrado de revocación, distribución y Keychain | región, transferencias, Private Relay, notificaciones de cuenta, App Store y telemetría propia |
 
 Una librería open source que procesa datos sólo dentro de la app no se presenta automáticamente como destinatario independiente. Debe revisarse su comportamiento y licencia, pero se distingue de un servicio remoto.
@@ -727,7 +725,7 @@ Una librería open source que procesa datos sólo dentro de la app no se present
 - contenido Vault excluido de logs, errores y analítica;
 - credenciales, continuaciones y secretos de Apple excluidos de logs y respuestas funcionales;
 - búsqueda privada en memoria, sin índice persistente en plaintext;
-- fotos saneadas y excluidas de backup del sistema en la configuración final de lanzamiento;
+- fotos saneadas, cifradas localmente, sin copias persistentes en claro y excluidas de backup del sistema en la configuración final de lanzamiento;
 - aislamiento por propietario y namespace.
 
 ### 12.2 Límites que deben explicarse
@@ -794,7 +792,7 @@ Este Blueprint define la beta final. La verificación de release confirma que:
 - recovery funciona desde un dispositivo limpio con ambos mecanismos;
 - borrado de Experience, hito, período, Crush y cuenta coordina estructura, Vault, fotos y estado local;
 - la purga de siete días corre realmente y se conoce el efecto de backups/versiones;
-- las fotos y archivos locales sensibles están protegidos y excluidos de backups no deseados;
+- las fotos y archivos locales sensibles están cifrados, no dejan copias persistentes en claro y están excluidos de backups no deseados;
 - los plazos reales de eventos, logs, OTP, proveedores y backups coinciden con la política aprobada;
 - el modelo estadístico tras la baja fue calificado jurídicamente y no se llama anónimo si sólo es seudónimo;
 - proveedores, regiones, DPA, subencargados, transferencias y accesos están inventariados;
@@ -824,7 +822,6 @@ Este Blueprint define la beta final. La verificación de release confirma que:
 | Identidad federada Apple | Vínculo de acceso por `sub` de Apple, sin fusión automática de cuentas por email |
 | Datos estructurales | IDs, fechas, situaciones, motivos catalogados, match, satisfacción, ratings, asociaciones y categorías que API puede procesar |
 | Contenido privado | Nombre, género, profesión, WhatsApp, redes y cumpleaños del Crush, además de lugar y descripción de Experiences |
-| Estructura seudonimizada post-baja | Estructura fuera del uso ordinario cuyo posible uso depende de decisión Legal |
 | Día civil | Fecha local `yyyy-MM-dd`, sin desplazamiento de zona horaria |
 
 ## 17. Referencias

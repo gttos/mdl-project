@@ -1,6 +1,6 @@
 # 4. Ciclo de vida, conservación y ejercicio de derechos
 
-> Modelo funcional objetivo de la beta a 21 de septiembre de 2026. Los plazos jurídicos, excepciones y lenguaje público deben ser aprobados por la asesoría y contrastados con la configuración real.
+> Modelo funcional objetivo de la beta a 15 de noviembre de 2026. El estado de plazos, excepciones y lenguaje público se mantiene exclusivamente en el [registro jurídico canónico](README.md#registro-jurídico-canónico) y se contrasta por separado con la configuración real.
 
 ## 1. Principios operativos
 
@@ -21,38 +21,41 @@
 5. **Archivo:** oculta un Crush de la lista activa sin eliminar su historia.
 6. **Borrado funcional:** retira la entidad del uso ordinario después de confirmación.
 7. **Purga:** destruye filas u objetos elegibles tras su ventana técnica.
-8. **Baja:** revoca acceso, destruye contenido privado y aplica a estructura/evidencias la política aprobada.
-9. **Backups:** expiran por un ciclo propio y no reintroducen datos al uso ordinario tras una restauración.
+8. **Baja:** retira acceso y registra el borrado integral de cuenta, diario y referencias identificables según RP-BAJ-017..019; la implementación y su cumplimiento están pendientes de verificar.
+9. **Backups:** las copias recuperables identificables de una cuenta dada de baja cumplen el mismo plazo integral; su retención general no lo amplía y restaurar no reactiva datos retirados.
 
-## 3. Matriz de conservación para aprobación
+## 3. Matriz vigente de conservación y evidencia
 
-| Categoría | Regla funcional o propuesta | Acción al borrar/baja | Decisión o evidencia necesaria |
+| Categoría | Regla vigente | Acción al borrar/baja | Evidencia operativa necesaria |
 |---|---|---|---|
-| Cuenta activa | mientras exista cuenta y finalidad | retirar identidad y desactivar | base, campos necesarios y destino posterior |
+| Cuenta activa | mientras exista cuenta y finalidad | retirar acceso y eliminar toda la cuenta conforme a RP-BAJ-017 | implementación, plazo y verificación de copias |
 | Cuenta provisional | siete días fijos desde alta | baja íntegra y liberación del email | scheduler y prueba de borrado |
 | Email de cuenta | cifrado recuperable durante vida de cuenta | retirar email e índice | keyring, rotación, backups y evidencia |
 | Sesión | siete días desde emisión | revocación inmediata en logout/baja | pruning efectivo |
 | Identidad Apple | mientras exista vínculo | retirar y solicitar revocación al dar de baja | transparencia, Private Relay y evidencia; sólo iOS en beta |
 | Continuación Apple | diez minutos o primer uso | purga tras uso o vencimiento | token público no persistido |
-| Revocación Apple fallida | máximo 30 días tras fallo final | reintento manual autorizado y eliminación al vencer | alerta, tarea y prueba |
+| Revocación Apple fallida | hasta éxito o el límite de borrado de cuenta de RP-BAJ-017 | intentos finitos sin prolongar la retención identificable | reconciliar implementación y obligación del proveedor |
 | OTP | 15 minutos; cinco intentos; bloqueo 15 minutos | invalidación tras uso, intentos o expiración | pruning y anti-enumeración |
-| Inactividad | 18 meses desde `last_login` o `email_verified_at`, más 20 días | baja con el mismo resultado que la voluntaria | aprobación de base, aviso y falta de entrega |
-| Aceptaciones | mientras sean necesarias para demostrar versión | posible conservación probatoria | plazo y contexto mínimo |
-| Estructura activa del diario | mientras exista entidad/cuenta | borrar o seudonimizar según flujo | necesidad por campo |
+| Inactividad | 18 meses desde `last_login` o `email_verified_at`, más 20 días | baja con el mismo resultado que la voluntaria | scheduler, aviso, tratamiento de la falta de entrega y prueba del recorrido conforme a `LEG-INA-001` |
+| Aceptaciones | vida de la cuenta | borrar registros y recibos vinculables dentro de RP-BAJ-017 | implementación; cualquier excepción exige autorización expresa, no se presume |
+| Estructura activa del diario | mientras exista entidad/cuenta | eliminación íntegra al dar de baja la cuenta, sin conservación seudonimizada | evidencia de toda la estructura y asociaciones |
 | Snapshot Vault vigente | mientras exista entidad privada | retirada coordinada | acceso, portabilidad y backups |
 | Revisión sustituida | hasta confirmar sustituta | retiro después de confirmación | monitorización de huérfanos |
 | Subida Vault incompleta | 24 horas desde creación | liberar cuota al vencer y limpiar objeto/metadata | ejecución y evidencia operativa |
-| Blob retirado | siete días | destrucción programada | reintentos, versiones y backups |
+| Blob retirado | siete días para borrado individual; la baja aplica antes RP-BAJ-017 | destrucción programada, incluidas revisiones pendientes | reintentos, versiones, réplicas y backups |
 | Binding opaco | hasta destruir la última revisión asociada | eliminar al completar purga | idempotencia y evidencia |
-| Fotos locales | mientras exista foto/Crush/cuenta | borrar en el dispositivo | exclusión de backup y file protection |
-| Activity/Audit/Auth/Security | plazo por aprobar | purga programada o hold autorizado | DEC-09 |
-| Logs y proveedores | configuración real | expirar conforme al proveedor | retención, región, DPA y scrubbing |
-| Backups RDS/S3 | configuración real | expiración y bloqueo de reactivación | inventario, plazo y restore |
+| Fotos locales cifradas | mientras exista foto/Crush/cuenta | borrar contenedor y auxiliares en el dispositivo; retirar plaintext de memoria al bloquear | clave derivada de la VMK, autenticación, exclusión de backup y file protection |
+| Activity/Audit/Auth/Security | máximos de RP-CON; la baja no permite superar RP-BAJ-017 para datos identificables | purga; cualquier hold exige autorización expresa | inventario de vínculos y capacidad efectiva de eliminación |
+| Logs y proveedores | máximos de RP-CON; la baja aplica RP-BAJ-017 a información identificable | eliminación dentro del plazo integral | retención efectiva, capacidad de supresión, región y DPA |
+| Backups RDS/S3 | configuración efectiva sin verificar; RP-CON-003 no amplía RP-BAJ-017 | eliminar todas las copias recuperables identificables dentro del plazo integral | versiones, réplicas, snapshots, registros de recuperación y prueba de restore |
+| Lead de la web pública | email cifrado, índice exacto, idioma, estado y evidencia versionada de aceptación | hasta oposición; después, retirada del sistema activo y cancelación de avisos pendientes | sin IP, `user_agent`, newsletter ni lista de supresión paralela; backups según su ciclo general |
 | Feedback general de beta | diagnóstico de producto con `context` y cinco campos técnicos cerrados | purga íntegra dentro de los 30 días posteriores al fin de la beta si no existe una política sustitutiva aprobada | durante la beta sólo accede el responsable del producto mediante consulta directa a RDS; no existe listado HTTP |
-| Feedback y recibo de baja asociados a la baja de cuenta | sólo finalidad aprobada | conservación limitada | campos, acceso y plazo |
-| Estructura post-baja | sólo si Legal autoriza finalidad estadística | separación del uso ordinario | DEC-02 completa |
+| Feedback y recibo de baja asociados a la baja de cuenta | sólo durante la gestión del borrado si son identificables | eliminación dentro de RP-BAJ-017 | adaptar confirmación y comprobar copias, acceso y plazo |
+| Estructura post-baja | no se conserva una fuente seudonimizada de cuentas eliminadas | eliminación íntegra | función agregada futura separada sujeta a `LEG-FUT-001` |
 
-Un plazo implementado no es automáticamente un plazo jurídico correcto. Si Legal lo modifica, deben cambiar configuración, tareas, pruebas y textos públicos.
+Los máximos generales de feedback, eventos y proveedores no autorizan conservar datos identificables de una cuenta tras RP-BAJ-017. Los plazos de este expediente describen el objetivo funcional, no la configuración desplegada ni una conclusión jurídica.
+
+Los plazos aprobados sólo se consideran cumplidos cuando su configuración, tareas, pruebas y textos públicos coinciden con este expediente. Un cambio material exige actualizar todas esas capas y, cuando corresponda, una nueva revisión jurídica.
 
 El lanzamiento público queda bloqueado hasta sustituir el tratamiento provisional del feedback de beta por una política aprobada e implementada que defina finalidad, campos, roles y mecanismo de acceso, retención y purga, transparencia, ejercicio de derechos y destino de los registros de beta. La solución pública no hereda por defecto el acceso directo a RDS. Si esa política no existe al terminar la beta, los registros de feedback de beta se purgan íntegramente dentro de los 30 días siguientes.
 
@@ -68,13 +71,13 @@ Producto define este comportamiento:
 6. Un rechazo definitivo de esa dirección, incluido hard bounce o Private Relay desactivado, inicia los 20 días desde el último intento tras agotar los reintentos.
 7. Sólo un login correcto durante la gracia cancela el cierre.
 
-Legal debe aprobar base, transparencia, suficiencia del aviso y tratamiento del caso no entregado antes de activar el cierre automático.
+La activación del cierre automático se rige por `LEG-INA-001`.
 
 ## 5. Borrado por alcance
 
 ### 5.1 Foto
 
-La aplicación elimina del dispositivo el archivo saneado, la cache o thumbnail y sus referencias locales.
+La aplicación elimina del dispositivo el contenedor cifrado, cualquier cache o thumbnail cifrada y sus referencias locales. La fotografía saneada nunca se persiste en claro; cualquier representación descifrada se retira de memoria al bloquear el Vault o retirar la sesión.
 
 ### 5.2 Experiencia e hito
 
@@ -99,26 +102,17 @@ El borrado abarca perfil, períodos, hitos, experiencias, actividades relacionad
 
 ### 5.5 Cuenta
 
-La baja es irreversible y debe confirmarse como operación coherente. Retira email e índice, password, fecha de nacimiento, género/país, Apple, sesiones, OTP, dispositivos, encapsulaciones y recovery. El Vault y sus blobs salen del uso ordinario de inmediato y se purgan después de siete días; los bindings se conservan sólo hasta completar la purga.
+El objetivo de baja es irreversible: retira el acceso y registra una intención durable de eliminación íntegra de la cuenta, su diario, aceptaciones, registros vinculables, Vault y copias recuperables conforme a [RP-BAJ-017..019](../rules/DATA_LIFECYCLE.md#baja). No espera la ventana de siete días del borrado individual. Las solicitudes desde la app y la herramienta administrativa comparten proceso y aviso al email registrado; su aceptación no anuncia destrucción completada. Implementación, inventario de copias y cumplimiento efectivo del plazo están pendientes de verificar.
 
-El cliente elimina almacén seguro, SQLite, pendientes, preferencias sensibles y fotos únicamente después de confirmar el resultado remoto. Perder la respuesta se resuelve mediante el secreto de confirmación de baja sin exponer email o ID de cuenta.
+El cliente elimina almacén seguro, SQLite, pendientes, preferencias sensibles, contenedores cifrados de fotos y representaciones descifradas únicamente después de confirmar el resultado remoto. Perder la respuesta se resuelve mediante el secreto de confirmación de baja sin exponer email o ID de cuenta.
 
 No existe reset independiente del Vault. Restaurar un backup no puede reactivar una cuenta ni su diario.
 
 ## 6. Estructura después de la baja
 
-Producto pretende conservar fuera del uso ordinario estructura seudonimizada de Crushes, experiencias y relaciones para posibles agregados. No se llama anónima y no se utiliza hasta obtener decisión jurídica.
+El objetivo de la beta elimina toda la estructura de las cuentas dadas de baja. No conserva datos seudonimizados ni contribuciones para agregados futuros. La retirada de identificadores directos, por sí sola, no prueba el borrado ni excluye la posibilidad de vinculación.
 
-Legal debe resolver:
-
-- finalidad y base;
-- campos estrictamente necesarios;
-- plazo máximo;
-- acceso y separación física/lógica;
-- supresión de UUIDs, fechas exactas y combinaciones raras;
-- umbrales de agregación y pruebas de reidentificación;
-- atención de derechos y posibles holds;
-- eliminación total si no existe justificación suficiente.
+Una función agregada futura requiere una nueva definición de finalidad, base, población, campos, retención, acceso y salvaguardas conforme a RP-BAJ-015 y `LEG-FUT-001`. Su eventual desarrollo no autoriza conservar la fuente de cuentas eliminadas.
 
 ## 7. Derechos de la persona usuaria
 
@@ -128,22 +122,23 @@ Backend puede exportar cuenta y estructura, pero no plaintext Vault. Una exporta
 
 ## 8. Solicitudes de terceras personas
 
-Legal debe definir cómo acreditar identidad y vínculo sin pedir datos excesivos, cuándo MDL debe o puede buscar, cómo equilibrar derechos del tercero con la privacidad de la cuenta, cómo evitar confirmar la existencia del diario y qué hacer cuando no sea posible identificar razonablemente el registro.
+La acreditación, búsqueda y equilibrio de derechos de terceras personas se rigen por `LEG-TER-001`.
 
 No se accede indiscriminadamente al Vault ni se solicita a la persona usuaria su secreto de recovery.
 
 ## 9. Holds, incidentes y proveedores
 
-Cualquier excepción de conservación debe identificar autorización, finalidad, datos, responsable, revisión y vencimiento. La asesoría debe definir supuestos de litigio, fraude, seguridad u obligación legal y el procedimiento de incidentes aplicable.
+Cualquier excepción de conservación debe identificar autorización, finalidad, datos, responsable, revisión y vencimiento conforme a `LEG-RET-001`; los incidentes se rigen por `LEG-INC-001`.
 
 ## 10. Evidencia previa al lanzamiento
 
-- pruebas de borrado de foto, experiencia, hito, período, Crush y cuenta;
-- prueba de purga a siete días y de subidas incompletas a 24 horas;
+- pruebas de cifrado local, ausencia de copias persistentes en claro, purga de memoria y borrado de foto, experiencia, hito, período, Crush y cuenta;
+- prueba de purga individual a siete días y de subidas incompletas a 24 horas, sin extender el plazo integral de baja;
+- prueba del borrado integral diario, su aviso y la vía administrativa, con todas las copias recuperables identificables dentro de RP-BAJ-017;
 - inventario de backups/versiones y restore sin reactivación;
 - retención efectiva de eventos y observabilidad;
 - configuración real de email, rebotes e inactividad;
-- decisión firmada sobre estructura post-baja;
+- comprobación de ausencia de estructura post-baja y aprobación del lenguaje público; tratamiento agregado futuro sujeto a decisión separada;
 - procedimiento probado para persona usuaria y tercera persona;
 - exportación local validada o texto público que describa honestamente su ausencia;
 - aprobación de plazos, excepciones y lenguaje público.

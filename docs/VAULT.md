@@ -9,4 +9,3 @@
 - [Validación iOS](../../ios/docs/TESTING.md).
 - [Operación API](../../api/docs/OPERATIONS.md).
 - [Reglas de restauración sin reactivar bajas](rules/DATA_LIFECYCLE.md#restauracion-segura) y [registro y ejecutor de recuperación](../../api/docs/ARCHITECTURE.md#registro-bajas-restauracion).
-- [Recuperación futura de la cuenta pre-beta conservada en S3](FUNCIONES_FUTURAS_PARA_JIRA.md#recuperacion-cuenta-prebeta).

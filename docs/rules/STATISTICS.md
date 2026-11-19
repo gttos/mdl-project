@@ -1,6 +1,6 @@
 # Reglas de producto — Estadísticas
 
-<a id="copy-es"></a><a id="decisiones-pendientes"></a>
+<a id="copy-es"></a>
 
 [Índice de reglas](../PRODUCT.md) · Dashboard personal de la beta, cálculos, ausencia de datos, métricas excluidas y alcance entre cuentas.
 
@@ -100,6 +100,7 @@ Los casos identifican la dimensión, pareja o trío destacado; cuatro dimensione
 ## Alcance entre cuentas
 
 - **RP-FUT-002.** Las estadísticas de la beta son personales: cada dashboard utiliza únicamente datos de su cuenta propietaria y no combina datos de distintas cuentas.
+- **RP-FUT-003.** La baja elimina la estructura y las contribuciones de la cuenta conforme a RP-BAJ-017; no conserva una fuente para agregados. Una posible distribución posterior puede incorporar estadísticas agregadas entre cuentas, incluidos porcentajes de resultados relacionales para combinaciones de signos y patrones agrupados por país y rasgos estructurales. La reserva técnica de schema y modelos para esos resultados permanece dormante: no autoriza retener datos de cuentas eliminadas, calcular, poblar ni exponer resultados no vacíos. Cualquier activación exige un contrato de producto específico, población elegible, umbrales de agregación y supresión, actualización y retención, además de cumplir `LEG-FUT-001`.
 
 Las proyecciones de match y primer match pertenecen al [Crush](CRUSH.md#match). Estadísticas las consume como estructura ya resuelta y no reconstruye la historia de períodos e hitos.
 
