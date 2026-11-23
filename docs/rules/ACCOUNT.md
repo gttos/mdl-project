@@ -116,7 +116,7 @@ Para este inventario, «legible por la API» significa que el servidor puede int
 <a id="metodos-acceso-apple"></a>
 ### Añadir otro método de acceso
 
-- **RP-APL-017.** Una misma cuenta MDL puede utilizar Apple y email con contraseña. Añadir un método de acceso conserva la cuenta y todos sus datos.
+- **RP-APL-017.** Una misma cuenta MDL puede utilizar Apple y email con contraseña. Ajustes distingue el método utilizado para autenticar la sesión actual de los métodos habilitados para la cuenta. Una sesión iniciada con Apple se identifica como tal y permite añadir una contraseña cuando la cuenta todavía carece de ella. Una sesión iniciada por email y contraseña permite vincular Apple cuando todavía no está vinculado. Los métodos ya habilitados no se ofrecen como pendientes de asociación; disponer de ambos no cambia el método utilizado para esa sesión. El dominio del email no determina un proveedor de autenticación. Añadir un método de acceso conserva la cuenta y todos sus datos.
 - **RP-APL-018.** Vincular Apple exige acreditar el acceso a la cuenta MDL y a la cuenta Apple, y confirmar expresamente la vinculación. La coincidencia de emails no vincula ni fusiona cuentas automáticamente.
 
 <a id="apple-a-email"></a>
@@ -179,7 +179,7 @@ El estado de implementación de la acreditación adicional de RP-APL-015 y RP-GG
 - **RP-PWD-001.** Una cuenta que ya tenga contraseña MDL puede cambiarla desde los ajustes de una sesión válida. La persona introduce la contraseña actual, la nueva contraseña y su confirmación; la nueva contraseña debe cumplir BR-3.04. La contraseña MDL actual acredita esta operación también cuando la cuenta tiene Apple o Google vinculados; no se exige además una nueva autorización del proveedor.
 - **RP-PWD-002.** Una contraseña actual incorrecta, una confirmación distinta o una nueva contraseña inválida rechazan la operación completa sin modificar la cuenta, la contraseña ni las sesiones.
 - **RP-PWD-003.** Un cambio correcto sustituye únicamente el verificador no reversible de la contraseña. Conserva el email y su verificación, los accesos Apple, el identificador de la cuenta, el Vault y el diario; después cierra todas las sesiones conforme a RP-OTP-007.
-- **RP-PWD-004.** Una cuenta creada con Apple que todavía carece de contraseña añade su primer acceso mediante email y contraseña conforme a RP-APL-015/016/026/032.
+- **RP-PWD-004.** Una cuenta creada con Apple que todavía carece de contraseña añade su primer acceso mediante email y contraseña conforme a RP-APL-015/016/026/032. La persona introduce una única contraseña nueva; este recorrido no solicita una segunda entrada para confirmarla. Se conservan los requisitos de BR-3.04, la acreditación Apple y la verificación del email mediante OTP. El cambio de una contraseña existente conserva las entradas de RP-PWD-001.
 
 <a id="recuperacion-acceso"></a>
 ## Recuperación de la contraseña de acceso
