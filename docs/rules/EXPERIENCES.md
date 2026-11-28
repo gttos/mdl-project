@@ -47,13 +47,13 @@ Una **experiencia** conserva qué ocurrió con un Crush en un día civil y perte
 <a id="niveles"></a>
 ## Niveles de detalle y respuestas
 
-- **RP-EXP-028.** Cada experiencia admite los niveles acumulativos Breve, Con detalle y Reflexión, con las preguntas 1–3, 1–6 y 1–10 de la tabla. Fecha y lugar quedan fuera de ese conteo. Elegir un nivel o consultar opciones conserva las respuestas hasta que la persona las cambie expresamente.
+- **RP-EXP-028.** Cada experiencia admite los niveles acumulativos Breve, Con detalle y Reflexión, con las preguntas 1–2, 1–6 y 1–10 de la tabla. Fecha y lugar quedan fuera de ese conteo. Breve contiene únicamente fecha, lugar, satisfacción y descripción; las emociones se consultan y responden desde Con detalle. Elegir un nivel o consultar opciones conserva las respuestas hasta que la persona las cambie expresamente.
 
 | Nº | Dato | Significado funcional |
 |---|---|---|
 | 1 | Satisfacción | Valoración global de la experiencia, de 1 a 5. |
-| 2 | Emociones | Emociones experimentadas durante el encuentro. |
-| 3 | Descripción | Relato privado de lo ocurrido y de lo que se quiere recordar. |
+| 2 | Descripción | Relato privado de lo ocurrido y de lo que se quiere recordar. |
+| 3 | Emociones | Emociones experimentadas durante el encuentro; admite varias, incluidas emociones distintas entre sí. |
 | 4 | Conexión | Grado de conexión percibida con la otra persona. |
 | 5 | Escucha | Grado en que la persona se sintió escuchada. |
 | 6 | Deseo posterior | Qué desea que ocurra después de la experiencia. |
@@ -66,7 +66,7 @@ Una **experiencia** conserva qué ocurrió con un Crush en un día civil y perte
 
 | Campo | IDs y etiquetas ES / EN |
 |---|---|
-| `emotion_ids` | 1 Alegría / Joy; 2 Calma / Calm; 3 Ilusión / Excitement; 4 Nervios / Nervousness; 5 Confusión / Confusion; 6 Tristeza / Sadness; 7 Decepción / Disappointment; 8 Otra / Other; 9 No lo sé / Not sure. |
+| `emotion_ids` | 1 Alegría / Joy; 2 Calma / Calm; 3 Ilusión / Excitement; 4 Nervios / Nervousness; 5 Confusión / Confusion; 6 Tristeza / Sadness; 7 Decepción / Disappointment; 8 Otra / Other; 9 No lo sé / Not sure; 10 Deseo / Desire; 11 Enfado / Anger; 12 Miedo / Fear; 13 Vergüenza / Embarrassment. Su significado se define en el [catálogo de emociones](#catalogo-emociones). |
 | `connection_id` | 1 Nada / None; 2 Poca / A little; 3 Algo / Some; 4 Bastante / Quite a lot; 5 Mucha / A lot; 6 No lo sé / Not sure. |
 | `listening_id`, `authenticity_id` | 1 Nada / Not at all; 2 Poco / A little; 3 A ratos / At times; 4 Bastante / Quite a lot; 5 Mucho / Very much; 6 No lo sé / Not sure. |
 | `desired_next_step_id` | 1 Volver a compartir algo / Spend time together again; 2 Tomarme tiempo / Take some time; 3 No continuar / Not continue; 4 No lo sé / Not sure; 5 Otra cosa / Something else. |
@@ -79,6 +79,29 @@ Una **experiencia** conserva qué ocurrió con un Crush en un día civil y perte
 - **RP-EXP-034.** Cambiar de nivel, avanzar o volver conserva respuestas y valores, incluidos los que queden ocultos al guardar. Editar abre un nivel suficiente para consultar todas las respuestas existentes, manteniendo la preferencia habitual. Elegir Reflexión permite responder libremente a las preguntas opcionales. El nivel es una elección de consulta y entrada; las estadísticas utilizan las respuestas guardadas.
 - **RP-EXP-035.** Las respuestas de una experiencia conservan independientes situaciones, períodos, hitos, match y valoraciones del Crush. Seguridad, autenticidad y límites son dimensiones distintas. La consulta permite acceder al contexto, lugar, descripción, satisfacción, todas las respuestas y reflexión disponibles, con sus garantías respectivas, sin generar una puntuación compuesta, diagnóstico o interpretación automática.
 - **RP-EXP-036.** Las respuestas estructuradas conservan el tratamiento de RP-EXP-026 y quedan excluidas de logs, diagnóstico y analítica de uso. La información de cifrado de Descripción y Reflexión se refiere exclusivamente a esos textos; las aceptaciones y consultas jurídicas mantienen su función propia.
+
+<a id="catalogo-emociones"></a>
+### Catálogo y explicaciones de emociones
+
+- **RP-EXP-037.** Cada emoción conserva una identidad común entre plataformas e idiomas, un nombre y una definición breve en español e inglés. El catálogo público de API es la fuente de nombres y definiciones que muestran los clientes; las selecciones guardan únicamente sus IDs. Los IDs 1–9 mantienen su significado y los IDs 10–13 identifican las cuatro emociones añadidas. Cariño queda fuera del catálogo. Las definiciones explican el significado de la opción, sin diagnosticar ni interpretar las respuestas de la persona.
+
+| ID | Definición ES | Definición EN |
+|---|---|---|
+| 1 | Sensación de felicidad o disfrute durante la experiencia. | A feeling of happiness or enjoyment during the experience. |
+| 2 | Sensación de tranquilidad durante la experiencia. | A feeling of calm during the experience. |
+| 3 | Entusiasmo o expectativa positiva por lo vivido o por lo que podría pasar. | Excitement or positive anticipation about the experience or what might happen. |
+| 4 | Inquietud o tensión ante el encuentro o lo que podía pasar. | Uneasiness or tension about the encounter or what might happen. |
+| 5 | Dificultad para entender lo ocurrido o lo que sentías. | Difficulty making sense of what happened or how you felt. |
+| 6 | Sensación de pena o desánimo durante la experiencia. | A feeling of sadness or low spirits during the experience. |
+| 7 | Desánimo porque lo vivido no coincidió con lo que esperabas. | Feeling let down because the experience did not match your expectations. |
+| 8 | Una emoción que no encuentras entre las opciones del catálogo. | An emotion you cannot find among the catalogue options. |
+| 9 | Dificultad para identificar o poner nombre a lo que sentiste. | Difficulty identifying or naming what you felt. |
+| 10 | Atracción o ganas de intimidad con la otra persona durante la experiencia. | Attraction or a desire for intimacy with the other person during the experience. |
+| 11 | Sensación de molestia, irritación o rabia por algo vivido. | Feeling annoyed, irritated or angry about something that happened. |
+| 12 | Temor ante algo que percibiste como amenazante durante la experiencia. | Fear of something you perceived as threatening during the experience. |
+| 13 | Sensación de apuro o de quedar expuesto ante la otra persona. | Feeling embarrassed or exposed in front of the other person. |
+
+- **RP-EXP-038.** Las preguntas estructuradas ofrecen una explicación breve, disponible en español e inglés, del significado de su dimensión en la tabla de RP-EXP-028. Emociones se refiere a lo sentido durante la experiencia y permite varias respuestas; deseo posterior se refiere a lo que la persona quiere que ocurra después. Escucha, autenticidad, seguridad y límites conservan sus significados independientes. Las explicaciones indican la opcionalidad sin atribuir cifrado de extremo a extremo a las respuestas estructuradas, sin inferir respuestas ni imponer un diagnóstico.
 
 <a id="crear"></a>
 ## Crear una experiencia
@@ -143,7 +166,7 @@ Las opciones de cambio relacional se rigen por [Relaciones](RELATIONSHIPS.md#tra
 | ID | Dado / Cuando / Entonces | Regla |
 |---|---|---|
 | GWT-EXP-D01 | Dado el catálogo, al consultarlo en ES/EN se obtienen los mismos IDs y opciones cerradas; no se devuelven selecciones de cuentas. | RP-EXP-029 |
-| GWT-EXP-D02 | Elegir un nivel permite completar 3/6/10 preguntas sin respuestas inferidas ni cambio relacional implícito. | RP-EXP-028/030/035 |
+| GWT-EXP-D02 | Elegir Breve muestra sólo fecha, lugar, satisfacción y descripción; Con detalle y Reflexión añaden las preguntas hasta los niveles 2/6/10, con emociones desde Con detalle, sin respuestas inferidas ni cambio relacional implícito. | RP-EXP-028/030/035 |
 | GWT-EXP-D03 | Dado un conjunto de emociones o una selección simple, al validar se permiten sólo los tipos/IDs canónicos; duplicados y valores inválidos rechazan la acción sin I/O de escritura. | RP-EXP-029/030 |
 | GWT-EXP-D04 | Dada un alta inicial o posterior, al guardar se confirman juntas estructura y respuestas; la lectura presenta las siete dimensiones incluso sin respuesta. | RP-EXP-031, RP-INI-001..003 |
 | GWT-EXP-D05 | Dada una experiencia confirmada, al editar se distingue omisión, `[]`, `null` y sustitución sin borrar otras dimensiones ni modificar identidad o asociaciones. | RP-EXP-031 |
@@ -153,3 +176,6 @@ Las opciones de cambio relacional se rigen por [Relaciones](RELATIONSHIPS.md#tra
 | GWT-EXP-D09 | Dada una escritura offline o ambigua, al relanzar/reintentar/corregir se reutilizan IDs, snapshot, presencia de cambios y `operationId`; no se reconstruye desde una lectura posterior ni se pierde lo oculto. | RP-EXP-031/034 y Sync |
 | GWT-EXP-D10 | Dadas respuestas y texto en dos cuentas, al bloquear/cambiar cuenta una respuesta tardía no publica contenido ni preferencias de la anterior; logs/analítica no reciben respuestas o textos. | RP-ID-007, RP-EXP-036 |
 | GWT-EXP-D16 | Consultar una experiencia permite acceder a todas sus respuestas y textos, conservando contexto, acciones y datos. | RP-EXP-035 |
+| GWT-EXP-D17 | Dado el catálogo de emociones, al consultarlo en ES/EN se mantienen los IDs 1–9 y se ofrecen 10–13 con sus nombres y definiciones, sin Cariño ni selecciones personales. | RP-EXP-029/037 |
+| GWT-EXP-D18 | Dada una experiencia con emociones guardadas, editar abre al menos Con detalle; volver a Breve y guardar conserva las emociones mientras la persona no las retire expresamente. | RP-EXP-028/031/034 |
+| GWT-EXP-D19 | Al consultar la ayuda de una pregunta estructurada en ES/EN se distingue su significado y opcionalidad, y las definiciones de emociones proceden del catálogo público sin interpretar la respuesta. | RP-EXP-037/038 |
